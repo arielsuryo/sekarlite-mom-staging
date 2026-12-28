@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>MoM staging · SEKARLITE</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body data-endpoint="">
+  <a class="skip" href="#main">Skip to workspace</a>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>SEKARLITE</span></div>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar-links">Menu</button>
+      <div id="sidebar-links" class="sidebar-links">
+        <nav aria-label="Staging workspace">
+          <a class="nav-current" href="#connection"><span aria-hidden="true" class="nav-icon">↗</span> Connection check</a>
+          <a href="#draft"><span aria-hidden="true" class="nav-icon">▤</span> Test draft</a>
+        </nav>
+        <div class="sidebar-footer"><span class="environment-dot" aria-hidden="true"></span> Staging environment</div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topbar">
+        <span>Minutes of Meeting</span>
+        <span class="chip" id="top-status">Signed out</span>
+      </header>
+      <div class="workspace">
+        <header class="page-heading">
+          <h1>MoM staging</h1>
+          <p>Check that team members can sign in, read, and save from GitHub Pages.</p>
+        </header>
+
+        <section id="connection" class="card connection" aria-labelledby="connection-heading">
+          <div class="card-heading">
+            <div>
+              <h2 id="connection-heading">Connection</h2>
+              <p id="connection-detail">Sign in with your SEKARLITE account.</p>
+            </div>
+            <span id="connection-state" class="chip">Signed out</span>
+          </div>
+          <div class="connection-actions">
+            <form id="credentials">
+              <fieldset id="signin-fields" disabled>
+                <div class="field">
+                  <label for="username">Username</label>
+                  <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
+                </div>
+                <div class="field">
+                  <label for="password">Password</label>
+                  <input id="password" type="password" autocomplete="current-password" maxlength="4096" required>
+                </div>
+                <button type="submit" class="primary" id="signin">Sign in</button>
+              </fieldset>
+            </form>
+            <button type="button" id="signout" hidden>Sign out</button>
+          </div>
+          <ul class="checklist" aria-label="Connection checks">
+            <li><span>Team sign-in</span><span class="chip" id="check-auth">Pending</span></li>
+            <li><span>Read a meeting</span><span class="chip" id="check-read">Pending</span></li>
+            <li><span>Save a draft</span><span class="chip" id="check-save">Pending</span></li>
+          </ul>
+        </section>
+
+        <section id="draft" class="card" aria-labelledby="draft-heading">
+          <div class="card-heading">
+            <div>
+              <h2 id="draft-heading">Test draft</h2>
+              <p id="draft-detail">Use synthetic notes in this workspace.</p>
+            </div>
+            <span class="chip" id="revision">Unsaved</span>
+          </div>
+          <form id="draft-form">
+            <fieldset id="draft-fields" disabled>
+              <div class="draft-toolbar">
+                <div class="field">
+                  <label for="meeting-id">Meeting ID to open</label>
+                  <input id="meeting-id" value="probe-seed" spellcheck="false" autocomplete="off">
+                </div>
+                <button type="button" id="load">Open draft</button>
+                <button type="button" id="fresh">New draft</button>
+              </div>
+              <div class="field">
+                <label for="title">Meeting title</label>
+                <input id="title" maxlength="200" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="notes">Meeting notes</label>
+                <textarea id="notes" rows="5" maxlength="45000"></textarea>
+              </div>
+              <div class="draft-footer">
+                <span id="active-id">Open the test meeting or start a draft.</span>
+                <button class="primary" id="save" type="submit" disabled>Save draft</button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+        <p class="feedback" id="feedback" role="status" aria-live="polite" hidden></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
