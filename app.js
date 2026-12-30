@@ -2,7 +2,8 @@
 
 const byId = id => document.getElementById(id);
 const endpoint = document.body.dataset.endpoint;
-const state = { session: '', username: '', record: null, pending: null, busy: false, dirty: false };
+const loginKey = 'sekarlite-staging-google-login';
+const state = { session: '', email: '', record: null, pending: null, busy: false, dirty: false };
 
 function randomHex(bytes) {
   return toHex(crypto.getRandomValues(new Uint8Array(bytes)));
@@ -30,17 +31,17 @@ function sync() {
   badge('connection-state', signedIn ? 'Connected' : 'Signed out', signedIn);
   badge('top-status', signedIn ? 'Connected' : 'Signed out', signedIn);
   badge('check-auth', signedIn ? 'Passed' : 'Pending', signedIn);
-  byId('connection-detail').textContent = signedIn ? 'Signed in as ' + state.username : (endpoint
-    ? 'Sign in with your SEKARLITE account.'
-    : 'The staging Apps Script endpoint has not been configured.');
-  byId('credentials').hidden = signedIn;
-  byId('signin-fields').disabled = !endpoint || state.busy;
+  byId('connection-detail').textContent = signedIn ? 'Signed in as ' + state.email : (endpoint
+    ? 'Sign in with an authorised Google account.'
+    : 'Google sign-in has not been connected to the test backend yet.');
+  byId('signin').hidden = signedIn;
+  byId('signin').disabled = !endpoint || state.busy;
   byId('signout').hidden = !signedIn;
   byId('signout').disabled = state.busy;
   byId('draft-fields').disabled = !signedIn || state.busy;
   byId('draft-fields').hidden = !signedIn && Boolean(state.record);
   byId('draft-detail').textContent = !signedIn && state.record
-    ? 'Sign in again to continue with this test draft.'
+    ? 'Sign in again with the same Google account to continue with these edits.'
     : 'Use synthetic notes in this workspace.';
   byId('save').disabled = !state.record;
   byId('save').textContent = state.pending ? 'Retry save' : 'Save draft';
@@ -120,32 +121,63 @@ function confirmReplace() {
     window.confirm('Replace the unsaved changes in this test draft?');
 }
 
-byId('credentials').addEventListener('submit', event => {
-  event.preventDefault();
-  if (!endpoint || state.busy || state.session) return;
-  run(async () => {
-    const passwordField = byId('password');
-    const payload = { username: byId('username').value, password: passwordField.value };
-    passwordField.value = '';
-    const result = await api('login', payload);
-    if (state.username && state.username !== result.username) showRecord(null);
-    state.session = result.session;
-    state.username = result.username;
-    byId('username').value = result.username;
-    message('Signed in.');
+async function signIn() {
+  if (!endpoint) return;
+  await run(async () => {
+    const verifier = randomHex(32);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const attempt = { verifier, expires: Date.now() + 600000 };
+    if (state.record && state.email && (state.pending || state.dirty)) {
+      attempt.draft = { email: state.email, record: state.record, fields: fields(), pending: state.pending, dirty: state.dirty };
+    } else if (!state.email) {
+      const previous = JSON.parse(sessionStorage.getItem(loginKey) || 'null');
+      if (previous?.expires > Date.now()) attempt.draft = previous.draft;
+    }
+    sessionStorage.setItem(loginKey, JSON.stringify(attempt));
+    location.assign(endpoint + '?mode=login&challenge=' + toHex(new Uint8Array(digest)));
   });
-});
+}
+
+async function finishSignIn() {
+  const response = new URLSearchParams(location.hash.slice(1));
+  if (!response.has('grant') && !response.has('error')) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const attempt = JSON.parse(sessionStorage.getItem(loginKey) || 'null');
+  if (response.has('error')) {
+    message(response.get('error') === 'denied' ? 'This Google account has no staging access.' : 'Sign-in was cancelled or expired.', true);
+    return;
+  }
+  if (!endpoint || !attempt || attempt.expires < Date.now()) {
+    sessionStorage.removeItem(loginKey);
+    message('Start Google sign-in again from this tab.', true);
+    return;
+  }
+  await run(async () => {
+    const result = await api('exchange', { grant: response.get('grant'), verifier: attempt.verifier });
+    sessionStorage.removeItem(loginKey);
+    state.session = result.session;
+    state.email = result.email;
+    if (attempt.draft?.email === result.email) {
+      const draft = attempt.draft;
+      showRecord(draft.record, draft.fields);
+      state.dirty = draft.dirty;
+      state.pending = draft.pending;
+    }
+    message('Google sign-in passed.');
+  });
+}
 
 byId('menu-toggle').addEventListener('click', event => {
   const button = event.currentTarget;
   button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') === 'false'));
 });
 
+byId('signin').addEventListener('click', signIn);
 byId('signout').addEventListener('click', () => {
   if (!confirmReplace()) return;
   const token = state.session;
   state.session = '';
-  state.username = '';
+  state.email = '';
   showRecord(null);
   resetChecks();
   run(async () => {
@@ -210,3 +242,4 @@ byId('draft-form').addEventListener('submit', event => {
 });
 
 sync();
+finishSignIn().catch(() => message('Sign-in could not be restored. Start Google sign-in again.', true));

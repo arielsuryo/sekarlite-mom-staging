@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>MoM staging · SEKARLITE</title>
-  <link rel="stylesheet" href="./app.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./app.css?v=google">
+  <script src="./app.js?v=google" defer></script>
 </head>
 <body data-endpoint="">
   <a class="skip" href="#main">Skip to workspace</a>
@@ -38,28 +38,16 @@
           <div class="card-heading">
             <div>
               <h2 id="connection-heading">Connection</h2>
-              <p id="connection-detail">Sign in with your SEKARLITE account.</p>
+              <p id="connection-detail">Sign in with an authorised Google account.</p>
             </div>
             <span id="connection-state" class="chip">Signed out</span>
           </div>
           <div class="connection-actions">
-            <form id="credentials">
-              <fieldset id="signin-fields" disabled>
-                <div class="field">
-                  <label for="username">Username</label>
-                  <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required>
-                </div>
-                <div class="field">
-                  <label for="password">Password</label>
-                  <input id="password" type="password" autocomplete="current-password" maxlength="4096" required>
-                </div>
-                <button type="submit" class="primary" id="signin">Sign in</button>
-              </fieldset>
-            </form>
+            <button type="button" class="primary" id="signin" disabled>Sign in with Google</button>
             <button type="button" id="signout" hidden>Sign out</button>
           </div>
           <ul class="checklist" aria-label="Connection checks">
-            <li><span>Team sign-in</span><span class="chip" id="check-auth">Pending</span></li>
+            <li><span>Google sign-in</span><span class="chip" id="check-auth">Pending</span></li>
             <li><span>Read a meeting</span><span class="chip" id="check-read">Pending</span></li>
             <li><span>Save a draft</span><span class="chip" id="check-save">Pending</span></li>
           </ul>

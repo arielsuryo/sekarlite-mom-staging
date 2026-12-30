@@ -49,11 +49,7 @@ button.primary { border-color: var(--accent); background: var(--accent); color: 
 button.primary:hover:not(:disabled) { background: #ff7137; }
 button:disabled { opacity: .56; cursor: default; }
 .connection-actions { margin-top: 17px; }
-#signin-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 9px; margin: 0; }
-@media (max-width: 780px) {
-  #signin-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #signin { grid-column: span 2; justify-self: start; }
-}
+.connection-actions span { margin-left: 5px; }
 .checklist { list-style: none; padding: 13px 0 0; border-top: 1px solid #ebebeb; margin-top: 17px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .checklist li { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 650; border: 1px solid #ececec; border-radius: 9px; padding: 8px; }
 fieldset { border: 0; padding: 0; margin: 17px 0 0; min-inline-size: 0; display: grid; gap: 14px; }
